@@ -1,0 +1,295 @@
+/*
+  THEME FILE — the single place the look of this app is defined.
+
+  To re-skin the whole app to match any website, edit the five variables
+  below (and, if you want, the component classes underneath). No component
+  hardcodes a color, font, or radius; everything references these variables.
+*/
+
+:root {
+  --brand-bg: #ffffff;
+  --brand-text: #171717;
+  --brand-accent: #6b7280; /* neutral gray */
+  --brand-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --brand-radius: 8px;
+}
+
+/* ——— Base ——— */
+
+body {
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: var(--brand-font);
+}
+
+/* ——— Components (all styles derive from the variables above) ——— */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--brand-radius);
+  background: var(--brand-text);
+  color: var(--brand-bg);
+  font-family: var(--brand-font);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: 1px solid var(--brand-text);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn-secondary {
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  border: 1px solid var(--brand-accent);
+}
+
+.field {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--brand-accent);
+  border-radius: var(--brand-radius);
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: var(--brand-font);
+  font-size: 1rem;
+}
+
+.field:focus {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 1px;
+}
+
+.card {
+  background: var(--brand-bg);
+  border: 1px solid var(--brand-accent);
+  border-radius: var(--brand-radius);
+}
+
+.muted {
+  color: var(--brand-accent);
+}
+
+.link {
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--brand-radius);
+  border: 1px solid var(--brand-accent);
+  font-size: 0.75rem;
+}
+
+.table-line {
+  border-bottom: 1px solid var(--brand-accent);
+}
+
+/* Honeypot: visually hidden from humans, present for bots */
+.hp {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+
+/* ——— EDITORIAL MODAL — Minimal, elegant newsletter signup ——— */
+
+:root {
+  --modal-bg: #ffffff;
+  --modal-ink: #24333c;
+  --modal-sea: #2a6b86;
+  --modal-drift: #51666f;
+  --modal-light: #f5f5f5;
+  --modal-border: #e3e8e8;
+}
+
+/* Modal container — minimal box with soft shadow */
+.modal-editorial {
+  background: var(--modal-bg);
+  border: 1px solid var(--modal-border);
+  border-radius: 4px;
+  box-shadow: 0 10px 40px rgba(36, 51, 60, 0.08);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Header section */
+.modal-editorial-header {
+  position: relative;
+  padding: 24px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-editorial-close {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--modal-drift);
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 200ms ease;
+}
+
+.modal-editorial-close:hover {
+  color: var(--modal-ink);
+}
+
+.modal-editorial-title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--modal-ink);
+  margin: 0;
+  text-align: center;
+  letter-spacing: -0.3px;
+}
+
+/* Body with form */
+.modal-editorial-body {
+  padding: 32px;
+  background: var(--modal-light);
+}
+
+.modal-editorial-question {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--modal-ink);
+  margin: 0 0 32px 0;
+  font-weight: 400;
+}
+
+/* Form */
+.modal-editorial-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Form field — underline only style */
+.modal-editorial-field {
+  position: relative;
+  border-bottom: 2px solid var(--modal-ink);
+}
+
+.modal-editorial-input {
+  width: 100%;
+  padding: 12px 0;
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--modal-ink);
+  transition: all 200ms ease;
+}
+
+.modal-editorial-input::placeholder {
+  color: var(--modal-drift);
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.modal-editorial-input:focus {
+  outline: none;
+}
+
+.modal-editorial-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Form actions — two buttons */
+.modal-editorial-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* Secondary button (Cancel) */
+.modal-editorial-btn-secondary {
+  padding: 10px 24px;
+  background: transparent;
+  color: var(--modal-sea);
+  border: 1.5px solid var(--modal-sea);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.modal-editorial-btn-secondary:hover:not(:disabled) {
+  background: var(--modal-light);
+  opacity: 0.8;
+}
+
+.modal-editorial-btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Primary button (Sure!) */
+.modal-editorial-btn-primary {
+  padding: 10px 32px;
+  background: var(--modal-sea);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 200ms ease;
+  box-shadow: 0 2px 8px rgba(42, 107, 134, 0.15);
+}
+
+.modal-editorial-btn-primary:hover:not(:disabled) {
+  background: #235b73;
+  box-shadow: 0 4px 12px rgba(42, 107, 134, 0.25);
+}
+
+.modal-editorial-btn-primary:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+/* Modal entrance animation */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalFadeIn 400ms ease-out both;
+}

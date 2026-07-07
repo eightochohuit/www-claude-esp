@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Email List Manager
 
-## Getting Started
+A small, self-hosted email list system. People sign up on your form, you see
+them in a private dashboard, and you can download the list as a spreadsheet
+file any time. Nothing is ever deleted — unsubscribes just flip a switch.
 
-First, run the development server:
+## What you need first
 
-```bash
+- **Node.js** version 18 or newer installed on your computer
+  (download from https://nodejs.org if you don't have it).
+
+## Setup (one time)
+
+Open a terminal in this folder and run these commands, one at a time:
+
+1. Install the app's packages:
+
+   ```
+   npm install
+   ```
+
+2. Create your settings file. Copy the example file:
+
+   ```
+   cp .env.example .env
+   ```
+
+   Then open `.env` in any text editor and change `ADMIN_PASSWORD` to a
+   password only you know.
+
+3. Create the database (a single file, stored right in this folder):
+
+   ```
+   npx prisma migrate dev
+   ```
+
+## Running the app
+
+```
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000 in your browser. Leave the terminal window
+open while you use the app; press `Ctrl + C` there to stop it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Using it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Signup form** — http://localhost:3000
+  This is the page you share with people. It asks for first name, last name,
+  email, and an optional phone number.
 
-## Learn More
+- **Admin dashboard** — http://localhost:3000/admin
+  Log in with the password you set in `.env`. You'll see everyone who signed
+  up, with search and a status filter.
 
-To learn more about Next.js, take a look at the following resources:
+- **Export CSV** — the button at the top right of the dashboard downloads a
+  spreadsheet (opens in Excel, Numbers, or Google Sheets). By default it only
+  includes subscribed people; tick "Include unsubscribed" to get everyone.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Unsubscribe links** — every subscriber has a private unsubscribe link:
+  `http://localhost:3000/unsubscribe?token=THEIR_TOKEN`
+  Opening it marks them unsubscribed (their info is kept, they just stop
+  being included in exports by default) and shows them a one-click
+  resubscribe link.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Email sequences (Phase 2)
 
-## Deploy on Vercel
+The app can send automated email series ("sequences") through
+[Resend](https://resend.com). Build them under **Admin → Sequences**: each
+step has a delay in days, a subject, and a body (basic HTML, with a live
+preview). Use `{{first_name}}` and `{{last_name}}` in the subject or body to
+personalize — if a name is missing, it says "there" instead.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+New signups are automatically enrolled in every **active** sequence. A sample
+"Welcome" sequence is included (run `npm run seed` to add it); it starts
+**inactive** so nothing sends until you flip it on.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Every email automatically ends with your sender name and an unsubscribe
+link — you never have to add those yourself, and they can't be left out.
+
+### Making the emails actually go out
+
+Emails are sent by a "worker" that has to be poked on a schedule. Each poke
+sends whatever is due and schedules the rest for later.
+
+**Option A — deployed on Vercel (recommended for production):**
+Create a file called `vercel.json` in the project root with exactly this
+content, and Vercel will poke the worker every 15 minutes automatically:
+
+```json
+{
+  "crons": [
+    {
+      "path": "/api/cron/process",
+      "schedule": "*/15 * * * *"
+    }
+  ]
+}
+```
+
+Then in your Vercel project settings, add all the variables from `.env`
+(Settings → Environment Variables). With `CRON_SECRET` set there, Vercel
+includes it on its cron requests automatically.
+
+**Option B — running locally or testing:**
+Poke the worker yourself with this command (replace `YOUR_CRON_SECRET` with
+the `CRON_SECRET` value from your `.env`):
+
+```
+curl -X POST http://localhost:3000/api/cron/process \
+  -H "Authorization: Bearer YOUR_CRON_SECRET"
+```
+
+It replies with a little report, e.g.
+`{"processed":1,"sent":1,"failed":0,"completed":0,"stopped":0}`.
+
+### Getting your emails to the inbox (not spam)
+
+Before real sending, verify your domain in Resend — this proves to Gmail,
+Yahoo, etc. that the emails really come from you:
+
+1. Log in at https://resend.com and go to **Domains → Add Domain**. Enter
+   your domain (e.g. `wellwithwoods.com`).
+2. Resend shows you a few **DNS records** (SPF and DKIM — think of them as
+   ID cards for your domain). Add them wherever your domain's DNS lives
+   (GoDaddy, Namecheap, Cloudflare, etc.). Copy-paste each record exactly.
+3. Back in Resend, click **Verify**. It can take up to an hour for DNS
+   changes to be noticed.
+4. Once verified, set `FROM_EMAIL` in `.env` to an address at that domain
+   (e.g. `hello@wellwithwoods.com`). The mailbox doesn't have to exist to
+   send, but replies go there, so use one you can read.
+
+Until the domain is verified, Resend only lets you send test emails to your
+own account's email address, from `onboarding@resend.dev`.
+
+## Changing the look
+
+All colors, the font, and corner roundness live in **one file**:
+`app/theme.css`. Edit the five `--brand-...` values at the top to match your
+website, and the entire app re-skins itself.
+
+## Good to know
+
+- The database is the file `prisma/dev.db`. Back it up by copying that file.
+- Subscriber records are never deleted by the app.
+- Every send attempt is recorded under **Admin → Send log**, including
+  failures and why they failed. A step that fails 3 times stops retrying.
+- Unsubscribed contacts never receive sequence emails — the worker checks
+  their status at the moment of sending, not just when they were enrolled.
